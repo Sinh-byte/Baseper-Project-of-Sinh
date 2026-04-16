@@ -1,0 +1,28 @@
+<article id="<%= dom_id(comment) %>" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div class="flex gap-3">
+    <% if comment.author.avatar.attached? %>
+      <%= image_tag comment.author.avatar.variant(resize_to_limit: [40, 40]), class: "h-9 w-9 shrink-0 rounded-full object-cover" %>
+    <% else %>
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-700">
+        <%= comment.author.name.to_s.first(2).upcase %>
+      </div>
+    <% end %>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-baseline gap-2">
+        <span class="text-sm font-semibold text-slate-900"><%= comment.author.name %></span>
+        <time class="text-xs text-slate-500" datetime="<%= comment.created_at.iso8601 %>">
+          <%= time_ago_in_words(comment.created_at) %> ago
+        </time>
+      </div>
+      <div class="prose prose-sm prose-slate mt-2 max-w-none">
+        <%= comment.body %>
+      </div>
+      <%= render "reactions/bar",
+            reactable: comment,
+            project: project,
+            current_account: current_account,
+            counts: (local_assigns[:counts] if local_assigns.key?(:counts)),
+            my_emojis: (local_assigns[:my_emojis] if local_assigns.key?(:my_emojis)) %>
+    </div>
+  </div>
+</article>

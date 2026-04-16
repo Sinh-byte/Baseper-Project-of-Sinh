@@ -1,0 +1,14 @@
+<% content_for :title, "New message — #{@project.name}" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/trix@2.0.8/dist/trix.css", "data-turbo-track": "reload" %>
+<% end %>
+
+<div class="mx-auto max-w-3xl">
+  <%= render "shared/breadcrumbs", items: [
+        { label: @project.name, path: project_path(account_slug: current_account.slug, id: @project) },
+        { label: "Messages", path: project_messages_path(account_slug: current_account.slug, project_id: @project) },
+        { label: "New message" }
+      ] %>
+  <h1 class="mt-2 text-2xl font-bold text-slate-900">New message</h1>
+  <%= render "form", message: @message, project: @project, current_account: current_account %>
+</div>

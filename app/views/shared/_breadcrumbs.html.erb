@@ -1,0 +1,12 @@
+<%# locals: items: [ { label:, path: (optional) }, ... ] — last item is current page if path omitted %>
+<nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#5c5c5c]">
+  <%= link_to "Projects", projects_path(account_slug: current_account.slug), class: "shrink-0 font-medium text-[#333] hover:text-indigo-700" %>
+  <% items.each_with_index do |item, i| %>
+    <span class="text-[#d0d4d9]" aria-hidden="true">/</span>
+    <% if item[:path].present? %>
+      <%= link_to item[:label], item[:path], class: "min-w-0 truncate font-medium text-[#333] hover:text-indigo-700" %>
+    <% else %>
+      <span class="min-w-0 truncate font-semibold text-[#333]" aria-current="page"><%= item[:label] %></span>
+    <% end %>
+  <% end %>
+</nav>

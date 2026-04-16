@@ -1,0 +1,15 @@
+<%= turbo_stream.append dom_id(@message, :comments) do %>
+  <%= render "comments/comment",
+        comment: @comment,
+        project: @project,
+        current_account: current_account %>
+<% end %>
+<%= turbo_stream.replace dom_id(@message, :new_comment) do %>
+  <%= turbo_frame_tag dom_id(@message, :new_comment) do %>
+    <%= render "comments/form",
+          message: @message,
+          project: @project,
+          comment: Comment.new(commentable: @message),
+          current_account: current_account %>
+  <% end %>
+<% end %>

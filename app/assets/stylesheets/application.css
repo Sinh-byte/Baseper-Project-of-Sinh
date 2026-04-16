@@ -1,0 +1,154 @@
+/*
+ * This is a manifest file that'll be compiled into application.css, which will include all the files
+ * listed below.
+ *
+ *= require_tree .
+ *= require_self
+ */
+
+/* Baseper design system (Basecamp-inspired) + micro-interactions */
+
+:root {
+  --bp-bg: #f8f9fa;
+  --bp-text: #333333;
+  --bp-text-muted: #5c5c5c;
+  --bp-border: #e8eaed;
+  --bp-accent: #4f46e5;
+  --bp-radius: 0.75rem;
+  /* Sticky tool bar sits below global header (see layouts: application vs client) */
+  --bp-app-header-offset: 4.5rem;
+}
+
+[data-app-layout="member"] {
+  --bp-app-header-offset: 4.5rem;
+}
+
+[data-app-layout="client"] {
+  /* Client layout: two header rows + search — needs more offset than member */
+  --bp-app-header-offset: 6rem;
+}
+
+/* Sticky “back to HQ” bar: below global header, never above it (z-10 < header z-20) */
+.bp-tool-page-header {
+  position: sticky;
+  top: var(--bp-app-header-offset);
+  z-index: 10;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body.app-body {
+  background-color: var(--bp-bg);
+  color: var(--bp-text);
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Turbo Drive progress bar (class + legacy custom element) */
+.turbo-progress-bar,
+turbo-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  z-index: 10050;
+  background: linear-gradient(90deg, #6366f1, #a5b4fc, #6366f1);
+  background-size: 200% 100%;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
+  transition: width 240ms ease-out, opacity 180ms ease;
+}
+
+/* Todo completion: strikethrough + fade before stream removes row */
+.todo-row--completing {
+  pointer-events: none;
+}
+
+.todo-row--completing .todo-complete-title {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgba(51, 51, 51, 0.45);
+  color: var(--bp-text-muted) !important;
+  transition:
+    color 0.38s ease,
+    opacity 0.38s ease,
+    text-decoration-color 0.38s ease;
+}
+
+.todo-row--completing {
+  opacity: 0.45;
+  transition: opacity 0.38s ease;
+}
+
+/* Project & tool cards — lift + shadow */
+.hover-lift-card {
+  transition:
+    box-shadow 0.22s ease,
+    transform 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.hover-lift-card:hover {
+  box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.1);
+  transform: translateY(-2px);
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+/* Tool card pastel shells (Basecamp-like) */
+.tool-card-surface {
+  border-radius: var(--bp-radius);
+  transition:
+    box-shadow 0.22s ease,
+    transform 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.tool-card-surface:hover {
+  box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.12);
+  transform: translateY(-2px);
+}
+
+.tool-card--todos {
+  background: linear-gradient(165deg, #f0f9ff 0%, #ffffff 55%);
+  border-color: #bae6fd;
+}
+
+.tool-card--messages {
+  background: linear-gradient(165deg, #fdf4ff 0%, #ffffff 55%);
+  border-color: #e9d5ff;
+}
+
+.tool-card--campfire {
+  background: linear-gradient(165deg, #fff7ed 0%, #ffffff 55%);
+  border-color: #fed7aa;
+}
+
+.tool-card--docs {
+  background: linear-gradient(165deg, #ecfdf5 0%, #ffffff 55%);
+  border-color: #a7f3d0;
+}
+
+.tool-card--schedule {
+  background: linear-gradient(165deg, #eff6ff 0%, #ffffff 55%);
+  border-color: #bfdbfe;
+}
+
+.tool-card--check_ins {
+  background: linear-gradient(165deg, #f5f3ff 0%, #ffffff 55%);
+  border-color: #ddd6fe;
+}
+
+/* Empty state illustration */
+.bp-empty-art {
+  margin-inline: auto;
+  max-width: 12rem;
+  opacity: 0.85;
+}
+
+.bp-empty-art svg {
+  width: 100%;
+  height: auto;
+}

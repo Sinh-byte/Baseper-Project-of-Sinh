@@ -1,0 +1,9 @@
+<% if local_assigns[:pending_response].present? %>
+  <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+    <p class="font-semibold">Awaiting your check-in</p>
+    <p class="mt-1 text-amber-900/90"><%= pending_response.check_in_round.check_in.question.truncate(120) %></p>
+    <%= link_to "Answer now",
+          edit_project_check_in_response_path(account_slug: current_account.slug, project_id: project, id: pending_response),
+          class: "mt-3 inline-flex font-semibold text-amber-900 underline hover:text-amber-800" %>
+  </div>
+<% end %>

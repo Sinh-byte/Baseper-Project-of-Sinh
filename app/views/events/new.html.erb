@@ -1,0 +1,6 @@
+<%= turbo_frame_tag "schedule_event_modal" do %>
+  <div class="p-6">
+    <h2 class="text-lg font-semibold text-slate-900">New event</h2>
+    <%= render "form", event: @event, project: @project %>
+  </div>
+<% end %>

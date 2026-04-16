@@ -1,0 +1,22 @@
+<% if pings.blank? %>
+  <p class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-sm text-slate-500">No @mentions yet. When someone @mentions your name in a message or comment, it shows up here.</p>
+<% else %>
+  <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+    <% pings.each do |ping| %>
+      <li class="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
+        <div class="min-w-0">
+          <p class="font-medium text-slate-900">
+            <%= link_to hey_ping_label(ping), hey_ping_path_for(ping), class: "hover:text-indigo-600" %>
+          </p>
+          <p class="text-xs text-slate-500"><%= time_ago_in_words(ping.created_at) %> ago</p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <% unless ping.read? %>
+            <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-rose-800">Unread</span>
+            <%= button_to "Read", hey_ping_path(account_slug: current_account.slug, id: ping), method: :patch, class: "rounded border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50" %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

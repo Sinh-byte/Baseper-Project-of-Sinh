@@ -1,0 +1,9 @@
+Hi <%= @recipient.name %>,
+
+<%= @author.name %> commented on "<%= @message.title %>" in <%= @project.name %>.
+
+<% if @comment.body.present? %>
+<%= @comment.body.to_plain_text.truncate(500) %>
+<% end %>
+
+View: <%= project_message_url(account_slug: @message.account.slug, project_id: @project.id, id: @message.id) %>

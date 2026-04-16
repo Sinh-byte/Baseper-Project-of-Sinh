@@ -1,0 +1,86 @@
+<%# locals: todo_list, project, current_account, compact: false %>
+<% compact = local_assigns.fetch(:compact, false) %>
+<% w = compact ? 120 : 200 %>
+<% h = compact ? 40 : 64 %>
+<% pad = compact ? 4 : 6 %>
+<% path_d = HillCurve.svg_path_d(width: w, height: h, pad: pad) %>
+<% x_now = todo_list.current_hill_x %>
+<% y_now = HillCurve.y_at(x_now) %>
+<% px = pad + (x_now / 100.0) * (w - 2 * pad) %>
+<% py = h - pad - (y_now / 100.0) * (h - 2 * pad) %>
+<% readonly = local_assigns.fetch(:readonly, false) || client_layout? %>
+<% editable = !readonly && policy(project).update? && project.hill_charts_enabled? %>
+<% save_url = project.hill_charts_enabled? ? project_todo_list_hill_chart_points_path(account_slug: current_account.slug, project_id: project, todo_list_id: todo_list) : nil %>
+<% history = todo_list.hill_ghost_points(limit: compact ? 6 : 12) %>
+
+<div
+  class="<%= compact ? "rounded-lg border border-slate-200 bg-white p-2" : "rounded-xl border border-slate-200 bg-slate-50/80 p-4" %>"
+  <% if editable %>
+    data-controller="hill-chart"
+    data-hill-chart-url-value="<%= save_url %>"
+    data-hill-chart-width-value="<%= w %>"
+    data-hill-chart-height-value="<%= h %>"
+    data-hill-chart-pad-value="<%= pad %>"
+    data-hill-chart-x-value="<%= x_now %>"
+    data-hill-chart-editable-value="true"
+  <% end %>
+>
+  <% unless compact %>
+    <div class="mb-2 flex justify-between text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+      <span>Figuring things out</span>
+      <span>Making it happen</span>
+    </div>
+  <% end %>
+  <svg
+    viewBox="0 0 <%= w %> <%= h %>"
+    class="w-full select-none <%= compact ? "max-h-10" : "max-h-20" %>"
+    <% if editable %>
+      data-hill-chart-target="svg"
+    <% end %>
+    aria-label="Hill chart progress for <%= todo_list.name %>"
+  >
+    <defs>
+      <linearGradient id="<%= dom_id(todo_list, :hill_grad) %>" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="rgb(148 163 184)" stop-opacity="0.35" />
+        <stop offset="50%" stop-color="rgb(99 102 241)" stop-opacity="0.45" />
+        <stop offset="100%" stop-color="rgb(148 163 184)" stop-opacity="0.35" />
+      </linearGradient>
+    </defs>
+    <path
+      d="<%= path_d %>"
+      fill="none"
+      stroke="url(#<%= dom_id(todo_list, :hill_grad) %>)"
+      stroke-width="<%= compact ? 2 : 2.5 %>"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <% history.each_with_index do |pt, i| %>
+      <% hx = pad + (pt.x_position.to_f / 100.0) * (w - 2 * pad) %>
+      <% hy = h - pad - (pt.y_position.to_f / 100.0) * (h - 2 * pad) %>
+      <% op = 0.12 + (i.to_f / [history.size, 1].max) * 0.22 %>
+      <circle cx="<%= hx %>" cy="<%= hy %>" r="<%= compact ? 3 : 4 %>" fill="rgb(99 102 241)" opacity="<%= op %>" />
+    <% end %>
+    <circle
+      <% if editable %>
+        data-hill-chart-target="dot"
+        data-action="pointerdown->hill-chart#startDrag"
+      <% end %>
+      cx="<%= px %>"
+      cy="<%= py %>"
+      r="<%= compact ? 5 : 6 %>"
+      fill="rgb(79 70 229)"
+      stroke="white"
+      stroke-width="2"
+      class="<%= editable ? "cursor-grab touch-none" : "" %>"
+    />
+  </svg>
+  <% unless compact %>
+    <p class="mt-2 text-center text-[11px] text-slate-500">
+      <% if editable %>
+        Drag the dot along the hill to log where this list stands.
+      <% else %>
+        Progress on the hill (read-only).
+      <% end %>
+    </p>
+  <% end %>
+</div>

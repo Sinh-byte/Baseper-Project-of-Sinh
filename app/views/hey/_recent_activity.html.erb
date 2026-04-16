@@ -1,0 +1,30 @@
+<% if items.blank? %>
+  <p class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-sm text-slate-500">No recent messages or comments in the last 7 days.</p>
+<% else %>
+  <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+    <% items.each do |item| %>
+      <% if item[:kind] == :message %>
+        <% m = item[:record] %>
+        <li class="px-4 py-3">
+          <span class="text-xs font-medium text-slate-400">Message</span>
+          <p class="font-medium text-slate-900">
+            <%= link_to m.title, project_message_path(account_slug: current_account.slug, project_id: m.project_id, id: m), class: "hover:text-indigo-600" %>
+          </p>
+          <p class="text-xs text-slate-500"><%= m.project.name %> · <%= m.author.name %> · <%= time_ago_in_words(m.created_at) %> ago</p>
+        </li>
+      <% else %>
+        <% c = item[:record] %>
+        <% msg = c.commentable %>
+        <% if msg.is_a?(Message) %>
+          <li class="px-4 py-3">
+            <span class="text-xs font-medium text-slate-400">Comment</span>
+            <p class="font-medium text-slate-900">
+              <%= link_to "Re: #{msg.title.truncate(50)}", project_message_path(account_slug: current_account.slug, project_id: msg.project_id, id: msg, anchor: dom_id(c)), class: "hover:text-indigo-600" %>
+            </p>
+            <p class="text-xs text-slate-500"><%= msg.project.name %> · <%= c.author.name %> · <%= time_ago_in_words(c.created_at) %> ago</p>
+          </li>
+        <% end %>
+      <% end %>
+    <% end %>
+  </ul>
+<% end %>

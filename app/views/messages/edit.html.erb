@@ -1,0 +1,12 @@
+<% content_for :title, "Edit message — #{@message.title}" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/trix@2.0.8/dist/trix.css", "data-turbo-track": "reload" %>
+<% end %>
+
+<div class="mx-auto max-w-3xl">
+  <p class="text-sm text-slate-500">
+    <%= link_to @message.title, project_message_path(account_slug: current_account.slug, project_id: @project, id: @message), class: "hover:underline" %>
+  </p>
+  <h1 class="mt-2 text-2xl font-bold text-slate-900">Edit message</h1>
+  <%= render "form", message: @message, project: @project, current_account: current_account %>
+</div>

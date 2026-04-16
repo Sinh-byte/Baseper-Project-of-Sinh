@@ -1,0 +1,37 @@
+<% content_for :title, "Schedule — #{@project.name}" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/main.min.css", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.15/main.min.css", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@6.1.15/main.min.css", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/@fullcalendar/list@6.1.15/main.min.css", "data-turbo-track": "reload" %>
+  <style>
+    .fc .schedule-todo-marker .fc-event-title { font-size: 10px; line-height: 1.1; padding: 1px 2px; }
+    .fc .schedule-todo-marker { cursor: default; }
+  </style>
+<% end %>
+
+<div
+  data-controller="schedule"
+  data-schedule-readonly-value="<%= client_layout? %>"
+  data-schedule-events-url-value="<%= project_events_path(account_slug: current_account.slug, project_id: @project, format: :json) %>"
+  data-schedule-new-event-url-value="<%= new_project_event_path(account_slug: current_account.slug, project_id: @project) %>"
+  data-schedule-event-url-template-value="<%= project_event_path(account_slug: current_account.slug, project_id: @project, id: 0) %>"
+>
+  <%= render "layouts/tool_page_header", project: @project %>
+  <%= render "shared/breadcrumbs", items: [
+        { label: @project.name, path: project_path(account_slug: current_account.slug, id: @project) },
+        { label: "Schedule" }
+      ] %>
+  <div class="mb-6 mt-2">
+    <p class="text-xs font-medium text-slate-700">Subscribe (Google Calendar)</p>
+    <code class="mt-1 block w-full max-w-full break-all rounded bg-slate-100 px-2 py-1.5 text-[11px] text-slate-800">
+      <%= schedule_project_url(account_slug: current_account.slug, id: @project, format: :ics, token: @project.schedule_feed_token) %>
+    </code>
+  </div>
+
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" data-schedule-target="calendarHost"></div>
+
+  <dialog id="schedule_event_dialog" class="max-w-lg rounded-2xl border border-slate-200 p-0 shadow-xl backdrop:bg-slate-900/40">
+    <turbo-frame id="schedule_event_modal" class="block min-w-[320px] max-w-lg"></turbo-frame>
+  </dialog>
+</div>

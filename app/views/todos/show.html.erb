@@ -1,0 +1,8 @@
+<%= turbo_frame_tag "todo_panel", class: "block w-full shrink-0 lg:sticky lg:top-6 lg:max-w-md" do %>
+  <%= render "detail",
+        todo: @todo,
+        todo_list: @todo_list,
+        project: @project,
+        project_members: @project_members,
+        current_account: current_account %>
+<% end %>

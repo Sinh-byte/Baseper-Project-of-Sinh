@@ -1,0 +1,22 @@
+<%= turbo_stream.remove dom_id(@todo, :row) %>
+<% if @todo.completed? %>
+  <%= turbo_stream.append "completed_todos_#{@todo.todo_list_id}" do %>
+    <%= render "todos/todo_row",
+          todo: @todo,
+          project: @project,
+          todo_list: @todo_list,
+          current_account: current_account,
+          completed: true,
+          sortable: false %>
+  <% end %>
+<% else %>
+  <%= turbo_stream.append "incomplete_todos_#{@todo.todo_list_id}" do %>
+    <%= render "todos/todo_row",
+          todo: @todo,
+          project: @project,
+          todo_list: @todo_list,
+          current_account: current_account,
+          completed: false,
+          sortable: true %>
+  <% end %>
+<% end %>

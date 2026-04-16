@@ -1,0 +1,74 @@
+<%# locals: todo, todo_list, project, project_members, current_account %>
+<%= form_with model: todo,
+      url: project_todo_list_todos_path(account_slug: current_account.slug, project_id: project, todo_list_id: todo_list),
+      data: { turbo_frame: dom_id(todo_list, :new_todo) },
+      class: "space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3" do |f| %>
+  <% if todo.errors.any? %>
+    <ul class="list-inside list-disc text-sm text-red-600">
+      <% todo.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= f.label :title, "Title", class: "block text-xs font-medium text-slate-600" %>
+    <%= f.text_field :title, class: "mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500", required: true, autofocus: true %>
+  </div>
+
+  <div data-controller="assignee-picker" class="relative">
+    <%= f.hidden_field :assignee_id, data: { assignee_picker_target: "input" } %>
+    <span class="block text-xs font-medium text-slate-600">Assignee</span>
+    <button
+      type="button"
+      class="mt-1 flex w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-left text-sm text-slate-900 shadow-sm hover:border-slate-400"
+      data-action="assignee-picker#toggle"
+    >
+      <span data-assignee-picker-target="label" class="truncate"><%= todo.assignee&.name.presence || "Unassigned" %></span>
+      <span class="text-slate-400" aria-hidden="true">▾</span>
+    </button>
+    <ul
+      data-assignee-picker-target="panel"
+      class="absolute z-20 mt-1 hidden max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg"
+      role="listbox"
+    >
+      <li>
+        <%= button_tag type: "button", class: "flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-50", data: { action: "assignee-picker#pick", user_id: "", label: "Unassigned" } do %>
+          <span class="flex h-7 w-7 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">—</span>
+          <span>Unassigned</span>
+        <% end %>
+      </li>
+      <% project_members.each do |pm| %>
+        <% user = pm.user %>
+        <li>
+          <%= button_tag type: "button", class: "flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-50", data: { action: "assignee-picker#pick", user_id: user.id, label: user.name } do %>
+            <% if user.avatar.attached? %>
+              <%= image_tag user.avatar.variant(resize_to_limit: [32, 32]), class: "h-7 w-7 shrink-0 rounded-full object-cover" %>
+            <% else %>
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-semibold text-indigo-800"><%= user.name.to_s.first(2).upcase %></span>
+            <% end %>
+            <span class="truncate"><%= user.name %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+
+  <div>
+    <%= f.label :due_date, "Due date", class: "block text-xs font-medium text-slate-600" %>
+    <%= f.text_field :due_date,
+          value: (todo.due_date&.strftime("%Y-%m-%d")),
+          class: "mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500",
+          placeholder: "YYYY-MM-DD",
+          autocomplete: "off",
+          data: { controller: "datepicker" } %>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2 pt-1">
+    <%= f.submit "Add to-do", class: "rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-500" %>
+    <%= link_to "Cancel",
+          new_project_todo_list_todo_path(account_slug: current_account.slug, project_id: project, todo_list_id: todo_list, cancel: 1),
+          class: "text-sm text-slate-600 hover:text-slate-900",
+          data: { turbo_frame: dom_id(todo_list, :new_todo) } %>
+  </div>
+<% end %>

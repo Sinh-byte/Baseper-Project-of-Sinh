@@ -1,0 +1,28 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-lg font-semibold text-slate-900"><%= project_file.display_name %></h1>
+    <%= button_to "Remove file",
+          project_docs_project_file_path(account_slug: current_account.slug, project_id: project, id: project_file),
+          method: :delete,
+          form: { data: { turbo_confirm: "Remove this file?" } },
+          class: "text-sm font-semibold text-red-600 hover:text-red-500" %>
+  </div>
+
+  <% if project_file.image? %>
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <%= image_tag project_file.file.variant(resize_to_limit: [1200, 1200]),
+            class: "mx-auto max-h-[70vh] w-auto max-w-full object-contain" %>
+    </div>
+  <% elsif project_file.pdf? %>
+    <iframe
+      src="<%= url_for(project_file.file) %>"
+      class="h-[70vh] w-full rounded-xl border border-slate-200"
+      title="PDF preview"
+    ></iframe>
+  <% else %>
+    <p class="text-sm text-slate-600">
+      <%= link_to "Download #{project_file.file.filename}", url_for(project_file.file),
+            class: "font-semibold text-indigo-600 hover:text-indigo-500" %>
+    </p>
+  <% end %>
+</div>

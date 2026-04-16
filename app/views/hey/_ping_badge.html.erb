@@ -1,0 +1,6 @@
+<%# locals: count (integer) %>
+<%= tag.span id: "hey_ping_badge", class: "inline-flex min-h-[1.25rem] min-w-[1.25rem] items-center justify-center align-middle" do %>
+  <% if count.to_i > 0 %>
+    <span class="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white tabular-nums"><%= count.to_i > 99 ? "99+" : count %></span>
+  <% end %>
+<% end %>

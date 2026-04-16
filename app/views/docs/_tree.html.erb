@@ -1,0 +1,9 @@
+<%= turbo_frame_tag "docs_tree" do %>
+  <div
+    class="mt-3 max-h-[60vh] overflow-y-auto pr-1"
+    data-controller="docs-tree"
+    data-docs-tree-sync-url-value="<%= project_docs_tree_sync_path(account_slug: current_account.slug, project_id: project) %>"
+  >
+    <%= render "docs/tree_list", project: project, container_id: nil %>
+  </div>
+<% end %>

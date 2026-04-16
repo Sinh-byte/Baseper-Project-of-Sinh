@@ -1,0 +1,61 @@
+<%# locals: query, todos, messages, docs %>
+<% if query.blank? || query.length < 2 %>
+  <p class="px-4 py-3 text-sm text-slate-500">Type at least 2 characters…</p>
+<% elsif todos.blank? && messages.blank? && docs.blank? %>
+  <%= render "shared/empty_state", icon: "🔍", title: "No matches", description: "Try another keyword." %>
+<% else %>
+  <div class="divide-y divide-slate-100">
+    <% if todos.any? %>
+      <div class="px-4 py-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">To-dos</p>
+        <ul class="mt-2 space-y-1">
+          <% todos.each do |todo| %>
+            <% p = todo.todo_list.project %>
+            <li>
+              <%= link_to project_todo_list_todo_path(account_slug: current_account.slug, project_id: p, todo_list_id: todo.todo_list_id, id: todo),
+                    class: "block rounded-md px-2 py-1.5 text-sm text-slate-800 hover:bg-slate-50" do %>
+                <span class="font-medium"><%= highlight(todo.title, query) %></span>
+                <span class="text-xs text-slate-500"> · <%= p.name %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <% if messages.any? %>
+      <div class="px-4 py-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Messages</p>
+        <ul class="mt-2 space-y-1">
+          <% messages.each do |msg| %>
+            <li>
+              <%= link_to project_message_path(account_slug: current_account.slug, project_id: msg.project_id, id: msg),
+                    class: "block rounded-md px-2 py-1.5 text-sm text-slate-800 hover:bg-slate-50" do %>
+                <span class="font-medium"><%= highlight(msg.title, query) %></span>
+                <span class="text-xs text-slate-500"> · <%= msg.project.name %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <% if docs.any? %>
+      <div class="px-4 py-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Docs</p>
+        <ul class="mt-2 space-y-1">
+          <% docs.each do |doc| %>
+            <li>
+              <%= link_to project_docs_workspace_path(account_slug: current_account.slug, project_id: doc.project_id, doc_id: doc.id),
+                    class: "block rounded-md px-2 py-1.5 text-sm text-slate-800 hover:bg-slate-50" do %>
+                <span class="font-medium"><%= highlight(doc.title, query) %></span>
+                <span class="text-xs text-slate-500"> · <%= doc.project.name %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+  <div class="border-t border-slate-100 px-4 py-2 text-right">
+    <%= link_to "See full search", search_path(account_slug: current_account.slug, q: query), class: "text-xs font-semibold text-indigo-600 hover:text-indigo-500", data: { turbo: false } %>
+  </div>
+<% end %>

@@ -1,0 +1,48 @@
+<% content_for :title, "Projects — #{current_account.name}" %>
+
+<div class="mx-auto max-w-4xl">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold text-[#333]">Projects</h1>
+    <% if policy(Project).new? %>
+      <%= link_to "New project", new_project_path(account_slug: current_account.slug), class: "inline-flex rounded-md bg-[#333] px-4 py-2 text-sm font-semibold text-white hover:bg-[#222]" %>
+    <% end %>
+  </div>
+
+  <% if @projects.any? %>
+    <ul class="mt-10 divide-y divide-[#e8eaed] rounded-2xl border border-[#e8eaed] bg-white shadow-sm">
+      <% @projects.each do |project| %>
+        <li>
+          <%= link_to project_path(account_slug: current_account.slug, id: project), class: "hover-lift-card flex items-center gap-4 px-4 py-5 hover:bg-[#f8f9fa]/80" do %>
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl" style="<%= project.color.present? ? "background-color: #{project.color}20" : "background-color: rgb(241 245 249)" %>">
+              <%= project.emoji.presence || "📁" %>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-[#333]"><%= project.name %></span>
+                <% if project.archived? %>
+                  <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Archived</span>
+                <% end %>
+              </div>
+              <% if project.description.present? %>
+                <p class="truncate text-sm text-[#5c5c5c]"><%= project.description %></p>
+              <% end %>
+            </div>
+            <span class="text-[#9ca3af]">→</span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="mt-8">
+      <%= render "shared/empty_state",
+            icon: "📁",
+            title: "No projects yet",
+            description: "Create a project to organize messages, to-dos, docs, and more." %>
+      <% if policy(Project).new? %>
+        <div class="mt-4 text-center">
+          <%= link_to "New project", new_project_path(account_slug: current_account.slug), class: "inline-flex rounded-lg bg-[#333] px-4 py-2 text-sm font-semibold text-white hover:bg-[#222]" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

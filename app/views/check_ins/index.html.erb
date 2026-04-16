@@ -1,0 +1,38 @@
+<% content_for :title, "Check-ins — #{@project.name}" %>
+
+<div class="mx-auto max-w-3xl">
+  <%= render "layouts/tool_page_header", project: @project %>
+  <%= render "shared/breadcrumbs", items: [
+        { label: @project.name, path: project_path(account_slug: current_account.slug, id: @project) },
+        { label: "Check-ins" }
+      ] %>
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-xl font-semibold text-[#333]">Automatic check-ins</h1>
+    <%= link_to "New check-in", new_project_check_in_path(account_slug: current_account.slug, project_id: @project), class: "text-sm font-semibold text-indigo-600 hover:text-indigo-500" %>
+  </div>
+  <p class="mt-2 text-sm text-[#5c5c5c]">Scheduled questions emailed to your team with a one-tap answer link.</p>
+
+  <% if @check_ins.any? %>
+    <ul class="mt-6 divide-y divide-[#e8eaed] rounded-xl border border-[#e8eaed] bg-white shadow-sm">
+      <% @check_ins.each do |ci| %>
+        <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+          <div>
+            <p class="font-medium text-[#333]"><%= ci.question.truncate(80) %></p>
+            <p class="text-xs text-[#5c5c5c]"><%= ci.active? ? "Active" : "Paused" %> · <%= ci.schedule_hash["frequency"].to_s.humanize %> <%= ci.schedule_hash["time"] %></p>
+          </div>
+          <%= link_to "Rounds", project_check_in_path(account_slug: current_account.slug, project_id: @project, id: ci), class: "text-sm font-semibold text-indigo-600" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="mt-6">
+      <%= render "shared/empty_state",
+            icon: "📋",
+            title: "No check-ins yet",
+            description: "Create a check-in to email scheduled questions to your team." %>
+      <div class="mt-4 text-center">
+        <%= link_to "New check-in", new_project_check_in_path(account_slug: current_account.slug, project_id: @project), class: "inline-flex rounded-lg bg-[#333] px-4 py-2 text-sm font-semibold text-white hover:bg-[#222]" %>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,20 @@
+<% if events.blank? %>
+  <p class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-sm text-slate-500">No events in the next 7 days.</p>
+<% else %>
+  <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+    <% events.each do |e| %>
+      <li class="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
+        <div>
+          <p class="font-medium text-slate-900"><%= e.title %></p>
+          <p class="text-xs text-slate-500"><%= e.project.name %></p>
+        </div>
+        <time class="text-xs tabular-nums text-slate-600"><%= l(e.starts_at, format: :short) %></time>
+      </li>
+    <% end %>
+  </ul>
+  <% if events.any? %>
+    <p class="mt-2 text-xs text-slate-500">
+      <%= link_to "Open calendar", schedule_project_path(account_slug: current_account.slug, id: events.first.project_id), class: "font-semibold text-indigo-600 hover:text-indigo-500" %>
+    </p>
+  <% end %>
+<% end %>

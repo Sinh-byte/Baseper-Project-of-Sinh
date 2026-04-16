@@ -1,0 +1,4 @@
+<%= turbo_stream.remove "todo_lists_empty" %>
+<%= turbo_stream.append dom_id(@project, :todo_lists) do %>
+  <%= render "todo_lists/todo_list", todo_list: @todo_list, project: @project, current_account: current_account %>
+<% end %>

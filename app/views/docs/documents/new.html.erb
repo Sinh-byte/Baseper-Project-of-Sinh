@@ -1,0 +1,19 @@
+<% content_for :title, "New doc — #{@project.name}" %>
+
+<div class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+  <h1 class="text-lg font-semibold text-slate-900">New document</h1>
+  <%= form_with model: @document,
+        url: project_docs_documents_path(account_slug: current_account.slug, project_id: @project),
+        class: "mt-6 space-y-4" do |f| %>
+    <%= f.text_field :title, placeholder: "Title", class: "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" %>
+    <%= f.hidden_field :folder_id, value: params[:folder_id] %>
+    <% if show_client_share_toggle?(@project) %>
+      <div class="flex items-center gap-2">
+        <%= f.check_box :client_visible, class: "rounded border-slate-300 text-indigo-600" %>
+        <%= f.label :client_visible, "Share with client", class: "text-sm text-slate-700" %>
+      </div>
+    <% end %>
+    <%= f.submit "Create", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+  <% end %>
+  <%= link_to "Back to Docs", project_docs_workspace_path(account_slug: current_account.slug, project_id: @project), class: "mt-6 inline-block text-sm text-slate-600 hover:text-slate-900" %>
+</div>

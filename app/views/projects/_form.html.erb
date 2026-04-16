@@ -1,0 +1,79 @@
+<%= form_with model: project, url: project_form_url(project), data: { controller: "project-form", turbo_frame: "_top" }, class: "mt-8 space-y-6" do |f| %>
+  <% if project.errors.any? %>
+    <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+      <ul class="list-disc space-y-1 pl-5">
+        <% project.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :name, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.text_field :name, required: true, class: "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500" %>
+  </div>
+
+  <div>
+    <%= f.label :description, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.text_area :description, rows: 3, class: "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500" %>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+    <p class="text-sm font-medium text-slate-700">Appearance</p>
+
+    <div class="mt-3 flex items-center gap-4">
+      <span
+        data-project-form-target="emojiPreview"
+        class="flex h-14 w-14 items-center justify-center rounded-xl bg-white text-3xl shadow-inner ring-1 ring-slate-200"
+      ><%= project.emoji.presence || "📁" %></span>
+      <%= f.hidden_field :emoji, data: { project_form_target: "emojiInput" } %>
+      <%= f.hidden_field :color, data: { project_form_target: "colorInput" } %>
+    </div>
+
+    <div class="mt-4">
+      <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Color</p>
+      <div class="mt-2 flex flex-wrap gap-2" data-project-form-target="colorRow">
+        <% %w[#6366f1 #8b5cf6 #ec4899 #f97316 #22c55e #0ea5e9 #64748b].each do |hex| %>
+          <button
+            type="button"
+            class="h-9 w-9 rounded-full border-2 border-white shadow ring-1 ring-slate-200 transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            style="background-color: <%= hex %>"
+            data-action="project-form#pickColor"
+            data-color="<%= hex %>"
+            aria-label="Pick color <%= hex %>"
+          ></button>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Emoji</p>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <% %w[📁 🚀 🎯 ✨ 🔥 💡 🗓️ 📣 ✅].each do |em| %>
+          <button
+            type="button"
+            class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-xl hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            data-action="project-form#pickEmoji"
+            data-emoji="<%= em %>"
+          ><%= em %></button>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-4">
+    <label class="flex cursor-pointer items-start gap-3">
+      <%= f.check_box :hill_charts_enabled, class: "mt-1 rounded border-slate-300 text-indigo-600" %>
+      <span>
+        <span class="block text-sm font-medium text-slate-800">Hill Charts on to-do lists</span>
+        <span class="mt-0.5 block text-xs text-slate-500">Show the uncertainty hill on each list and on this project’s HQ (team can drag to update progress).</span>
+      </span>
+    </label>
+  </div>
+
+  <div class="flex gap-3">
+    <%= f.submit project.persisted? ? "Save changes" : "Create project", class: "inline-flex rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800" %>
+    <%= link_to "Cancel", projects_path(account_slug: current_account.slug), class: "inline-flex items-center rounded-md px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100" %>
+  </div>
+<% end %>

@@ -1,0 +1,46 @@
+<%= form_with model: event,
+      url: project_events_path(account_slug: current_account.slug, project_id: project),
+      data: { turbo_frame: "schedule_event_modal" },
+      class: "mt-4 space-y-4" do |f| %>
+  <% if event.errors.any? %>
+    <div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+      <%= event.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <%= f.text_field :title, placeholder: "Title", class: "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" %>
+  <%= f.text_area :description, placeholder: "Description (optional)", rows: 3, class: "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" %>
+
+  <div class="grid gap-3 sm:grid-cols-2">
+    <div>
+      <%= f.label :starts_at, "Starts", class: "block text-xs font-medium text-slate-600" %>
+      <%= f.datetime_field :starts_at, class: "mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm" %>
+    </div>
+    <div>
+      <%= f.label :ends_at, "Ends", class: "block text-xs font-medium text-slate-600" %>
+      <%= f.datetime_field :ends_at, class: "mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm" %>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <%= f.check_box :all_day, class: "rounded border-slate-300" %>
+    <%= f.label :all_day, "All day", class: "text-sm text-slate-700" %>
+  </div>
+
+  <% if show_client_share_toggle?(project) %>
+    <div class="flex items-center gap-2">
+      <%= f.check_box :client_visible, class: "rounded border-slate-300" %>
+      <%= f.label :client_visible, "Share with client", class: "text-sm text-slate-700" %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :color, "Color", class: "block text-xs font-medium text-slate-600" %>
+    <%= f.color_field :color, value: event.color.presence || "#3b82f6", class: "mt-1 h-10 w-20 cursor-pointer rounded border border-slate-200" %>
+  </div>
+
+  <div class="flex justify-end gap-2 pt-2">
+    <button type="button" data-action="click->schedule#closeModal" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+    <%= f.submit "Save", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+  </div>
+<% end %>

@@ -1,0 +1,13 @@
+<p>Hi <%= @user.name.presence || @user.email %>,</p>
+
+<p><strong><%= @project.name %></strong> — check-in reminder:</p>
+
+<blockquote style="margin:1em 0;padding:0.75em 1em;border-left:4px solid #6366f1;background:#f8fafc;">
+  <%= simple_format(@question) %>
+</blockquote>
+
+<p>
+  <%= link_to "Answer check-in (no login required)", @magic_url, style: "color:#4f46e5;font-weight:600;" %>
+</p>
+
+<p style="color:#64748b;font-size:12px;">This link expires in 14 days.</p>

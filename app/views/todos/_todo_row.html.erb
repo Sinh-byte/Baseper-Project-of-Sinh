@@ -1,0 +1,56 @@
+<% toggle_url = toggle_project_todo_list_todo_path(account_slug: current_account.slug, project_id: project, todo_list_id: todo_list, id: todo) %>
+<li
+  id="<%= dom_id(todo, :row) %>"
+  data-sortable-item-id="<%= todo.id %>"
+  class="group flex items-start gap-2 rounded-lg border border-transparent px-2 py-1.5 transition hover:border-slate-200 hover:bg-white/50 <%= "border-slate-100 bg-white/60" if completed %>"
+  <% unless completed %>
+    data-controller="todo-complete"
+    data-todo-complete-toggle-url-value="<%= toggle_url %>"
+  <% end %>
+>
+  <% if sortable %>
+    <span class="cursor-grab pt-0.5 text-slate-300 opacity-0 transition group-hover:opacity-100" data-sortable-handle title="Drag" aria-hidden="true">⠿</span>
+  <% else %>
+    <span class="w-3 shrink-0" aria-hidden="true"></span>
+  <% end %>
+
+  <% if completed %>
+    <%= link_to toggle_url,
+          data: { turbo_method: :patch },
+          class: "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-indigo-600 bg-indigo-600 text-white",
+          aria: { label: "Mark incomplete" } do %>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+    <% end %>
+  <% else %>
+    <%= link_to toggle_url,
+          data: {
+            turbo_method: :patch,
+            action: "click->todo-complete#markComplete"
+          },
+          class: "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-slate-400 bg-white hover:border-indigo-500",
+          aria: { label: "Mark complete" } do %>
+    <% end %>
+  <% end %>
+
+  <div class="min-w-0 flex-1">
+    <%= link_to todo.title,
+          project_todo_list_todo_path(account_slug: current_account.slug, project_id: project, todo_list_id: todo_list, id: todo),
+          class: "todo-complete-title block text-left text-sm font-medium text-[#333] hover:text-indigo-700 #{completed ? "text-[#5c5c5c] line-through decoration-[#bbb] transition-all duration-300" : ""}",
+          data: { turbo_frame: "todo_panel" } %>
+    <div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#5c5c5c]">
+      <% if todo.assignee %>
+        <span class="inline-flex items-center gap-1">
+          <% if todo.assignee.avatar.attached? %>
+            <%= image_tag todo.assignee.avatar.variant(resize_to_limit: [32, 32]), class: "h-5 w-5 rounded-full object-cover" %>
+          <% else %>
+            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold"><%= todo.assignee.name.to_s.first(2).upcase %></span>
+          <% end %>
+          <%= todo.assignee.name %>
+        </span>
+      <% end %>
+      <% if todo.due_date %>
+        <span>Due <%= l(todo.due_date, format: :long) %></span>
+      <% end %>
+    </div>
+  </div>
+</li>

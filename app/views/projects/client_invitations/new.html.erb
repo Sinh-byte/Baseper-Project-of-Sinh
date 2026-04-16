@@ -1,0 +1,26 @@
+<% content_for :title, "Invite client — #{@project.name}" %>
+
+<div class="mx-auto max-w-md">
+  <p class="text-sm text-slate-500"><%= link_to @project.name, project_path(account_slug: current_account.slug, id: @project), class: "hover:underline" %> / Invite client</p>
+  <h1 class="mt-2 text-xl font-semibold text-slate-900">Invite a client</h1>
+  <p class="mt-2 text-sm text-slate-600">They will set a password and land in this project with limited access (only items shared with clients).</p>
+
+  <%= form_with model: @invitation, url: project_client_invitation_path(account_slug: current_account.slug, project_id: @project), class: "mt-8 space-y-4" do |f| %>
+    <% if @invitation.errors.any? %>
+      <ul class="list-inside list-disc text-sm text-red-600">
+        <% @invitation.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div>
+      <%= f.label :email, "Client email", class: "block text-sm font-medium text-slate-700" %>
+      <%= f.email_field :email, class: "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm", required: true, autocomplete: "email" %>
+    </div>
+
+    <%= f.submit "Send invitation", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+  <% end %>
+
+  <%= link_to "Cancel", edit_project_path(account_slug: current_account.slug, id: @project), class: "mt-6 inline-block text-sm text-slate-600 hover:text-slate-900" %>
+</div>

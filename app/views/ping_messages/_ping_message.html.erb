@@ -1,0 +1,43 @@
+<%# locals: message, grouped: %>
+<div id="<%= dom_id(message) %>" class="flex gap-3 <%= "pt-1" if grouped %> <%= "pt-4" unless grouped %>">
+  <% unless grouped %>
+    <div class="w-8 shrink-0 pt-0.5">
+      <% if message.user&.avatar&.attached? %>
+        <%= image_tag message.user.avatar.variant(resize_to_limit: [64, 64]), class: "h-8 w-8 rounded-full object-cover" %>
+      <% else %>
+        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-semibold text-indigo-800">
+          <%= message.user&.name.to_s.first(2).upcase %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="w-8 shrink-0"></div>
+  <% end %>
+
+  <div class="min-w-0 flex-1">
+    <% unless grouped %>
+      <div class="flex items-baseline gap-2">
+        <span class="text-sm font-semibold text-slate-900"><%= message.user&.name %></span>
+        <time class="text-xs text-slate-400" datetime="<%= message.created_at.iso8601 %>">
+          <%= l(message.created_at, format: :short) %>
+        </time>
+      </div>
+    <% end %>
+
+    <% if message.body.to_s.strip.present? %>
+      <div class="mt-0.5 whitespace-pre-wrap text-sm text-slate-800"><%= message.body %></div>
+    <% end %>
+
+    <% if message.attachments.attached? %>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <% message.attachments.each do |file| %>
+          <% if file.image? %>
+            <%= image_tag file.variant(resize_to_limit: [400, 400]), class: "max-h-64 max-w-full rounded-lg border border-slate-200 object-contain" %>
+          <% else %>
+            <%= link_to file.filename.to_s, file, class: "text-sm text-indigo-600 hover:underline" %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

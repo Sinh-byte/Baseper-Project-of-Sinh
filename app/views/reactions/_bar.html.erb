@@ -1,0 +1,15 @@
+<% counts = local_assigns[:counts] || Reaction.counts_for(reactable) %>
+<% mine = local_assigns[:my_emojis] || current_user.reactions.where(reactable: reactable).pluck(:emoji) %>
+<div id="<%= dom_id(reactable, :reactions_bar) %>" class="mt-3 flex flex-wrap items-center gap-1">
+  <% Reaction::EMOJI_OPTIONS.each do |emoji| %>
+    <% n = counts[emoji].to_i %>
+    <% active = mine.include?(emoji) %>
+    <%= button_to "#{emoji} #{n}",
+          toggle_reaction_path_for(project, reactable, emoji),
+          method: :post,
+          class: [
+            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition",
+            active ? "border-indigo-300 bg-indigo-50 text-indigo-900" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+          ].join(" ") %>
+  <% end %>
+</div>

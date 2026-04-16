@@ -1,0 +1,20 @@
+<%= turbo_stream.prepend dom_id(@chat, :messages_inner) do %>
+  <% @messages.each_with_index do |msg, i| %>
+    <% prev = i.positive? ? @messages[i - 1] : @previous_before_batch %>
+    <%= render "chat_messages/chat_message",
+          message: msg,
+          grouped: msg.grouped_with_previous?(prev) %>
+  <% end %>
+<% end %>
+<%= turbo_stream.replace dom_id(@chat, :older_cursor) do %>
+  <% if @has_more && @messages.first %>
+    <div
+      id="<%= dom_id(@chat, :older_cursor) %>"
+      data-campfire-target="loadCursor"
+      data-before-id="<%= @messages.first.id %>"
+      class="hidden"
+    ></div>
+  <% else %>
+    <div id="<%= dom_id(@chat, :older_cursor) %>" data-campfire-target="loadCursor" class="hidden" data-before-id=""></div>
+  <% end %>
+<% end %>

@@ -1,0 +1,8 @@
+Hi,
+
+<%= @invitation.invited_by.name %> invited you as a client on the project "<%= @project.name %>" (<%= @account.name %>).
+
+Accept invitation:
+<%= @url %>
+
+This link expires on <%= l(@invitation.expires_at, format: :long) %>.

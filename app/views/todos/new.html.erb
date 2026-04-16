@@ -1,0 +1,15 @@
+<%= turbo_frame_tag dom_id(@todo_list, :new_todo) do %>
+  <% if params[:cancel].present? %>
+    <%= link_to "+ Add a to-do",
+          new_project_todo_list_todo_path(account_slug: current_account.slug, project_id: @project, todo_list_id: @todo_list),
+          class: "text-sm font-medium text-indigo-600 hover:text-indigo-500",
+          data: { turbo_frame: dom_id(@todo_list, :new_todo) } %>
+  <% else %>
+    <%= render "form_inline",
+          todo: @todo,
+          todo_list: @todo_list,
+          project: @project,
+          project_members: @project_members,
+          current_account: current_account %>
+  <% end %>
+<% end %>

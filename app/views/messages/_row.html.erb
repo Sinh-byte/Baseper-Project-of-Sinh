@@ -1,0 +1,36 @@
+<li class="flex gap-4 px-4 py-4 hover:bg-slate-50/80">
+  <div class="shrink-0">
+    <% if message.author.avatar.attached? %>
+      <%= image_tag message.author.avatar.variant(resize_to_limit: [48, 48]), class: "h-10 w-10 rounded-full object-cover ring-1 ring-slate-200" %>
+    <% else %>
+      <div class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-800">
+        <%= message.author.name.to_s.first(2).upcase %>
+      </div>
+    <% end %>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold
+        <%= case message.category
+            when "announcement" then "bg-amber-100 text-amber-900"
+            when "discussion" then "bg-slate-100 text-slate-800"
+            when "fyi" then "bg-sky-100 text-sky-900"
+            when "question" then "bg-violet-100 text-violet-900"
+            else "bg-slate-100 text-slate-700"
+            end %>">
+        <%= message.category.to_s.humanize %>
+      </span>
+      <% if message.pinned? %>
+        <span class="text-xs font-medium text-amber-700">Pinned</span>
+      <% end %>
+    </div>
+    <%= link_to message.title,
+          project_message_path(account_slug: current_account.slug, project_id: project, id: message),
+          class: "mt-1 block text-base font-semibold text-slate-900 hover:text-indigo-700" %>
+    <p class="mt-1 text-sm text-slate-500"><%= message.author.name %> · <%= time_ago_in_words(message.updated_at) %> ago</p>
+    <p class="mt-2 text-sm text-slate-600">
+      <span class="tabular-nums font-medium text-slate-800"><%= message.comments_count %></span>
+      <%= "comment".pluralize(message.comments_count) %>
+    </p>
+  </div>
+</li>

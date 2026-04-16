@@ -1,0 +1,7 @@
+<% if user_signed_in? && current_account %>
+  <%= turbo_stream_from HeyBadgeBroadcaster.stream_name_for(current_user, current_account) %>
+  <%= link_to hey_path(account_slug: current_account.slug), class: "flex items-center gap-2 rounded-md px-3 py-2 font-medium text-slate-200 hover:bg-slate-800" do %>
+    <span>HEY!</span>
+    <%= render "hey/ping_badge", count: hey_unread_ping_count %>
+  <% end %>
+<% end %>

@@ -1,0 +1,10 @@
+Hi <%= @user.name.presence || @user.email %>,
+
+<%= @project.name %> — check-in reminder:
+
+<%= @question %>
+
+Answer (no login required):
+<%= @magic_url %>
+
+This link expires in 14 days.

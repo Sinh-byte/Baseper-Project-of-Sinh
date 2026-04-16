@@ -1,0 +1,89 @@
+<% content_for :title, "Campfire — #{@project.name}" %>
+
+<div class="mx-auto max-w-4xl">
+  <%= render "layouts/tool_page_header", project: @project %>
+</div>
+
+<div
+  class="mx-auto flex h-[calc(100vh-10rem)] max-h-[720px] min-h-[420px] max-w-4xl flex-col rounded-2xl border border-[#e8eaed] bg-white shadow-sm"
+  data-controller="campfire"
+  data-action="drop->campfire#onDrop dragover->campfire#onDragOver"
+  data-campfire-chat-id-value="<%= @chat.id %>"
+  data-campfire-project-id-value="<%= @project.id %>"
+  data-campfire-account-slug-value="<%= current_account.slug %>"
+  data-campfire-current-user-id-value="<%= current_user.id %>"
+  data-campfire-older-url-value="<%= older_project_chat_path(account_slug: current_account.slug, project_id: @project, format: :turbo_stream) %>"
+>
+  <header class="flex shrink-0 items-center justify-between border-b border-[#e8eaed] px-4 py-3">
+    <div>
+      <h1 class="text-lg font-semibold text-[#333]">Campfire</h1>
+      <p class="text-xs text-[#5c5c5c]">Team chat for this project</p>
+    </div>
+  </header>
+
+  <div
+    data-campfire-target="scroll"
+    class="min-h-0 flex-1 overflow-y-auto px-4 py-3"
+  >
+    <% if @oldest_loaded_id.present? && @has_more %>
+      <div data-campfire-target="loadSentinel" class="h-2 w-full" aria-hidden="true"></div>
+      <div
+        id="<%= dom_id(@chat, :older_cursor) %>"
+        data-campfire-target="loadCursor"
+        data-before-id="<%= @oldest_loaded_id %>"
+        class="hidden"
+      ></div>
+    <% end %>
+
+    <div
+      id="<%= dom_id(@chat, :messages_inner) %>"
+      data-campfire-target="messages"
+      class="space-y-1"
+    >
+      <% @messages.each_with_index do |msg, i| %>
+        <% prev = i.positive? ? @messages[i - 1] : nil %>
+        <%= render "chat_messages/chat_message",
+              message: msg,
+              grouped: msg.grouped_with_previous?(prev) %>
+      <% end %>
+    </div>
+  </div>
+
+  <p data-campfire-target="typing" class="hidden px-4 pb-1 text-xs italic text-slate-500" aria-live="polite"></p>
+
+  <%= form_with model: @message,
+        url: project_chat_chat_messages_path(account_slug: current_account.slug, project_id: @project),
+        html: {
+          class: "shrink-0 border-t border-slate-200 p-3",
+          multipart: true,
+          data: { action: "turbo:submit-end->campfire#afterSubmit" }
+        } do |f| %>
+    <% if @message.errors.any? %>
+      <ul class="mb-2 text-sm text-red-600">
+        <% @message.errors.full_messages.each do |m| %>
+          <li><%= m %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <div class="flex items-end gap-2">
+      <%= f.file_field :attachments,
+            multiple: true,
+            accept: "image/*",
+            class: "hidden",
+            data: { campfire_target: "file" } %>
+      <button type="button" class="rounded-lg border border-slate-200 px-2 py-2 text-sm text-slate-600 hover:bg-slate-50" data-action="campfire#pickFile">
+        📎
+      </button>
+      <%= f.text_area :body,
+            rows: 1,
+            placeholder: "Message…",
+            class: "max-h-[200px] min-h-[44px] w-full resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500",
+            data: {
+              campfire_target: "input",
+              action: "input->campfire#onInput keydown->campfire#onKeydown paste->campfire#onPaste"
+            } %>
+      <%= f.submit "Send", class: "shrink-0 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+    </div>
+    <p class="mt-1 text-xs text-slate-400">Enter to send · Shift+Enter for new line · Paste or drop images</p>
+  <% end %>
+</div>

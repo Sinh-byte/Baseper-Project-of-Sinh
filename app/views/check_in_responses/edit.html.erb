@@ -1,0 +1,31 @@
+<% content_for :title, "Your check-in — #{@project.name}" %>
+<%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/trix@2.0.8/dist/trix.css", "data-turbo-track": "reload" %>
+
+<div class="mx-auto max-w-2xl">
+  <% round = @response.check_in_round %>
+  <% check_in = round.check_in %>
+  <h1 class="text-xl font-semibold text-slate-900">Check-in</h1>
+  <p class="mt-2 text-slate-700"><%= check_in.question %></p>
+  <p class="mt-1 text-sm text-slate-500"><%= @project.name %> · due <%= l(round.due_at, format: :long) %></p>
+
+  <%= form_with model: @response, url: project_check_in_response_path(account_slug: current_account.slug, project_id: @project, id: @response), method: :patch, class: "mt-8" do |f| %>
+    <% if @response.errors.any? %>
+      <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <ul class="list-inside list-disc">
+          <% @response.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="trix-rails">
+      <%= f.rich_text_area :body, class: "prose prose-sm max-w-none min-h-[200px]" %>
+    </div>
+
+    <div class="mt-6 flex gap-4">
+      <%= f.submit "Submit check-in", class: "inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+      <%= link_to "Back to project", project_path(account_slug: current_account.slug, id: @project), class: "inline-flex items-center text-sm font-semibold text-slate-600 hover:text-slate-900" %>
+    </div>
+  <% end %>
+</div>

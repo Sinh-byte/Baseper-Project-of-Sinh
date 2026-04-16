@@ -1,0 +1,11 @@
+<% content_for :title, "Edit #{@project.name}" %>
+
+<div class="mx-auto max-w-lg">
+  <h1 class="text-2xl font-bold text-slate-900">Edit project</h1>
+  <% if policy(@project).invite_client? %>
+    <p class="mt-2 text-sm">
+      <%= link_to "Invite a client to this project", new_project_client_invitation_path(account_slug: current_account.slug, project_id: @project), class: "font-semibold text-indigo-600 hover:text-indigo-500" %>
+    </p>
+  <% end %>
+  <%= render "form", project: @project %>
+</div>

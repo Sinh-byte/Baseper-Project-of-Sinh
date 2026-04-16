@@ -1,0 +1,23 @@
+<%# locals: icon: (optional), title:, description: (optional), action: (optional block) %>
+<div class="rounded-2xl border border-dashed border-[#e0e3e8] bg-white px-6 py-12 text-center shadow-sm sm:px-10">
+  <div class="bp-empty-art mb-2 text-[#333]" aria-hidden="true">
+    <svg viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="88" rx="42" ry="6" fill="#e8eaed" />
+      <path d="M30 72c0-22 13-38 30-38s30 16 30 38" stroke="#c7cdd6" stroke-width="2" stroke-linecap="round" />
+      <circle cx="60" cy="38" r="22" fill="#f1f3f5" stroke="#d8dee6" stroke-width="2" />
+      <% if local_assigns[:icon].present? %>
+        <text x="60" y="44" text-anchor="middle" font-size="20" dominant-baseline="middle"><%= icon %></text>
+      <% else %>
+        <circle cx="60" cy="38" r="8" fill="#e0e7ff" />
+        <path d="M52 38h16M60 30v16" stroke="#818cf8" stroke-width="2" stroke-linecap="round" />
+      <% end %>
+    </svg>
+  </div>
+  <p class="mt-2 text-base font-semibold text-[#333]"><%= title %></p>
+  <% if local_assigns[:description].present? %>
+    <p class="mt-2 mx-auto max-w-md text-sm leading-relaxed text-[#5c5c5c]"><%= description %></p>
+  <% end %>
+  <% if local_assigns[:action].present? %>
+    <div class="mt-8"><%= action %></div>
+  <% end %>
+</div>

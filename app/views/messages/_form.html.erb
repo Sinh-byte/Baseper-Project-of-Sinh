@@ -1,0 +1,49 @@
+<%= form_with model: [project, message], class: "mt-6 space-y-4" do |f| %>
+  <% if message.errors.any? %>
+    <ul class="list-inside list-disc text-sm text-red-600">
+      <% message.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= f.label :title, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.text_field :title, class: "mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" %>
+  </div>
+
+  <div>
+    <%= f.label :category, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.select :category,
+          Message.categories.keys.map { |k| [k.to_s.humanize, k] },
+          {},
+          class: "mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm" %>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <%= f.check_box :pinned, class: "rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" %>
+    <%= f.label :pinned, "Pin to top", class: "text-sm text-slate-700" %>
+  </div>
+
+  <% if show_client_share_toggle?(project) %>
+    <div class="flex items-center gap-2">
+      <%= f.check_box :client_visible, class: "rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" %>
+      <%= f.label :client_visible, "Share with client", class: "text-sm text-slate-700" %>
+    </div>
+  <% end %>
+
+  <div
+    data-controller="mention"
+    data-mention-url-value="<%= mentionable_users_project_path(account_slug: current_account.slug, id: project) %>"
+  >
+    <%= f.label :body, "Body", class: "block text-sm font-medium text-slate-700" %>
+    <div class="trix-rails mt-1">
+      <%= f.rich_text_area :body, class: "prose prose-sm max-w-none min-h-[200px]" %>
+    </div>
+  </div>
+
+  <div class="flex gap-2">
+    <%= f.submit class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+    <%= link_to "Cancel", project_messages_path(account_slug: current_account.slug, project_id: project), class: "rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" %>
+  </div>
+<% end %>

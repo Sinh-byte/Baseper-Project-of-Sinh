@@ -1,0 +1,26 @@
+<%# Global search: debounced Turbo Frame updates (header dropdown). %>
+<% if user_signed_in? && current_account %>
+  <div class="relative w-full min-w-0 max-w-md flex-1" data-controller="search-form">
+    <%= form_with url: search_path(account_slug: current_account.slug),
+          method: :get,
+          data: {
+            turbo_frame: "global_search_results",
+            turbo_action: "advance",
+            search_form_target: "form"
+          },
+          class: "flex w-full items-center gap-2" do %>
+      <label class="sr-only" for="global_search_q">Search workspace</label>
+      <%= text_field_tag :q,
+            params[:q],
+            id: "global_search_q",
+            autocomplete: "off",
+            placeholder: "Search to-dos, messages, docs…",
+            data: {
+              search_form_target: "input",
+              action: "input->search-form#debounce keydown.escape->search-form#clear"
+            },
+            class: "min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" %>
+    <% end %>
+    <%= turbo_frame_tag "global_search_results", class: "absolute left-0 right-0 top-full z-50 mt-1 hidden max-h-[min(24rem,70vh)] overflow-y-auto rounded-xl border border-slate-200 bg-white text-left shadow-xl ring-1 ring-slate-900/5 data-[empty]:hidden", data: { search_form_target: "frame" } %>
+  </div>
+<% end %>

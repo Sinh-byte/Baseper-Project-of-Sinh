@@ -1,0 +1,14 @@
+<% if todos.blank? %>
+  <p class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-sm text-slate-500">No upcoming assigned to-dos with due dates.</p>
+<% else %>
+  <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+    <% todos.each do |todo| %>
+      <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <div class="min-w-0">
+          <%= link_to todo.title, project_todo_list_todo_path(account_slug: current_account.slug, project_id: todo.todo_list.project_id, todo_list_id: todo.todo_list_id, id: todo), class: "font-medium text-slate-900 hover:text-indigo-600" %>
+          <p class="text-xs text-slate-500"><%= todo.todo_list.project.name %> · due <%= l(todo.due_date, format: :long) %></p>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

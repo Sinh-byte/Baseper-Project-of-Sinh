@@ -1,0 +1,22 @@
+<%# locals: project, todo_lists %>
+<section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Hill charts">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-sm font-semibold text-slate-900">Hill charts</h2>
+    <%= link_to "Open to-dos",
+          project_todo_lists_path(account_slug: current_account.slug, project_id: project),
+          class: "text-xs font-semibold text-indigo-600 hover:text-indigo-500" %>
+  </div>
+  <p class="mt-1 text-xs text-slate-500">Left: figuring things out · Right: making it happen</p>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <% todo_lists.each do |list| %>
+      <div class="min-w-0">
+        <p class="mb-2 truncate text-xs font-medium text-slate-700" title="<%= list.name %>"><%= list.name %></p>
+        <%= render "todo_lists/hill_chart",
+              todo_list: list,
+              project: project,
+              current_account: current_account,
+              compact: true %>
+      </div>
+    <% end %>
+  </div>
+</section>

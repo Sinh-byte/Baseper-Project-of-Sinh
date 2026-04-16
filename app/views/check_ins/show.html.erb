@@ -1,0 +1,47 @@
+<% content_for :title, "Check-in — #{@project.name}" %>
+
+<div class="mx-auto max-w-3xl">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-semibold text-slate-900">Check-in</h1>
+      <p class="mt-2 text-slate-700"><%= @check_in.question %></p>
+      <p class="mt-2 text-sm text-slate-500">
+        <%= @check_in.active? ? "Active" : "Paused" %> ·
+        <%= @check_in.schedule_hash["frequency"].to_s.humanize %>
+        <% if @check_in.schedule_hash["time"].present? %> at <%= @check_in.schedule_hash["time"] %><% end %>
+        <% if @check_in.schedule_hash["frequency"].to_s == "weekly" && @check_in.schedule_hash["day_of_week"].present? %>
+          · <%= Date::DAYNAMES[@check_in.schedule_hash["day_of_week"].to_i % 7] %>
+        <% end %>
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-3 text-sm font-semibold">
+      <%= link_to "Edit", edit_project_check_in_path(account_slug: current_account.slug, project_id: @project, id: @check_in), class: "text-indigo-600 hover:text-indigo-500" %>
+      <%= button_to "Remove",
+            project_check_in_path(account_slug: current_account.slug, project_id: @project, id: @check_in),
+            method: :delete,
+            form: { data: { turbo_confirm: "Remove this check-in?" } },
+            class: "text-red-600 hover:text-red-500 bg-transparent border-0 p-0 cursor-pointer" %>
+    </div>
+  </div>
+
+  <h2 class="mt-10 text-sm font-semibold uppercase tracking-wide text-slate-500">Rounds</h2>
+  <ul class="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+    <% @rounds.each do |round| %>
+      <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <div>
+          <p class="font-medium text-slate-900"><%= l(round.due_at, format: :long) %></p>
+          <p class="text-xs text-slate-500"><%= round.period_key %></p>
+        </div>
+        <%= link_to "View answers",
+              project_check_in_round_path(account_slug: current_account.slug, project_id: @project, check_in_id: @check_in, id: round),
+              class: "text-sm font-semibold text-indigo-600" %>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if @rounds.empty? %>
+    <p class="mt-4 text-sm text-slate-500">No rounds yet. The next run happens when the schedule matches (hourly job).</p>
+  <% end %>
+
+  <%= link_to "← All check-ins", project_check_ins_path(account_slug: current_account.slug, project_id: @project), class: "mt-8 inline-block text-sm text-slate-600 hover:text-slate-900" %>
+</div>

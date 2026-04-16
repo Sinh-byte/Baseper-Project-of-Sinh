@@ -1,0 +1,53 @@
+<div id="<%= dom_id(todo_list) %>" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" data-sortable-item-id="<%= todo_list.id %>">
+  <% if project.hill_charts_enabled? %>
+    <div class="mb-4">
+      <%= render "todo_lists/hill_chart",
+            todo_list: todo_list,
+            project: project,
+            current_account: current_account,
+            compact: false %>
+    </div>
+  <% end %>
+  <div class="flex items-start justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="cursor-grab text-slate-400 hover:text-slate-600" data-sortable-handle title="Drag list" aria-hidden="true">⠿</span>
+      <h2 class="text-lg font-semibold text-slate-900"><%= todo_list.name %></h2>
+    </div>
+  </div>
+  <% if todo_list.description.present? %>
+    <p class="mt-1 text-sm text-slate-600"><%= todo_list.description %></p>
+  <% end %>
+
+  <div class="mt-4">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Active</p>
+    <ul
+      id="incomplete_todos_<%= todo_list.id %>"
+      class="mt-2 space-y-1"
+      data-controller="sortable"
+      data-sortable-url-value="<%= reorder_project_todo_list_todos_path(account_slug: current_account.slug, project_id: project, todo_list_id: todo_list) %>"
+      data-sortable-param-value="todo_ids"
+    >
+      <% todo_list.todos.incomplete.ordered.each do |todo| %>
+        <%= render "todos/todo_row", todo: todo, project: project, todo_list: todo_list, current_account: current_account, completed: false, sortable: true %>
+      <% end %>
+    </ul>
+  </div>
+
+  <div class="mt-6">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Completed</p>
+    <ul id="completed_todos_<%= todo_list.id %>" class="mt-2 space-y-1">
+      <% todo_list.todos.completed.ordered.each do |todo| %>
+        <%= render "todos/todo_row", todo: todo, project: project, todo_list: todo_list, current_account: current_account, completed: true, sortable: false %>
+      <% end %>
+    </ul>
+  </div>
+
+  <div class="mt-4">
+    <%= turbo_frame_tag dom_id(todo_list, :new_todo) do %>
+      <%= link_to "+ Add a to-do",
+            new_project_todo_list_todo_path(account_slug: current_account.slug, project_id: project, todo_list_id: todo_list),
+            class: "text-sm font-medium text-indigo-600 hover:text-indigo-500",
+            data: { turbo_frame: dom_id(todo_list, :new_todo) } %>
+    <% end %>
+  </div>
+</div>

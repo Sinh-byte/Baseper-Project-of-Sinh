@@ -1,0 +1,17 @@
+<%= turbo_stream.append "incomplete_todos_#{@todo.todo_list_id}" do %>
+  <%= render "todos/todo_row",
+        todo: @todo,
+        project: @project,
+        todo_list: @todo_list,
+        current_account: current_account,
+        completed: false,
+        sortable: true %>
+<% end %>
+<%= turbo_stream.replace dom_id(@todo_list, :new_todo) do %>
+  <%= turbo_frame_tag dom_id(@todo_list, :new_todo) do %>
+    <%= link_to "+ Add a to-do",
+          new_project_todo_list_todo_path(account_slug: current_account.slug, project_id: @project, todo_list_id: @todo_list),
+          class: "text-sm font-medium text-indigo-600 hover:text-indigo-500",
+          data: { turbo_frame: dom_id(@todo_list, :new_todo) } %>
+  <% end %>
+<% end %>

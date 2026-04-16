@@ -1,0 +1,48 @@
+<% content_for :title, "HEY! — #{current_account.name}" %>
+
+<div class="mx-auto max-w-5xl">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">HEY!</h1>
+      <p class="mt-1 text-sm text-slate-600">Your inbox across this workspace — to-dos, check-ins, activity, schedule, and @mentions.</p>
+    </div>
+    <%= link_to "All projects", projects_path(account_slug: current_account.slug), class: "text-sm font-semibold text-indigo-600 hover:text-indigo-500" %>
+  </div>
+
+  <div class="mt-10 grid gap-8 lg:grid-cols-2">
+    <section class="space-y-3">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">For you</h2>
+      <% cache [current_user, current_account, "hey/for_you", @for_you_cache_key] do %>
+        <%= render "hey/for_you", todos: @for_you_todos %>
+      <% end %>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Awaiting responses</h2>
+      <% cache [current_user, current_account, "hey/check_ins", @check_ins_cache_key] do %>
+        <%= render "hey/awaiting_check_ins", responses: @pending_check_ins %>
+      <% end %>
+    </section>
+
+    <section class="space-y-3 lg:col-span-2">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Recent activity</h2>
+      <% cache [current_user, current_account, "hey/activity", @activity_cache_key] do %>
+        <%= render "hey/recent_activity", items: @activity_items %>
+      <% end %>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">My schedule</h2>
+      <% cache [current_user, current_account, "hey/schedule", @schedule_cache_key] do %>
+        <%= render "hey/schedule", events: @schedule_events %>
+      <% end %>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Pings</h2>
+      <% cache [current_user, current_account, "hey/pings", @pings_cache_key] do %>
+        <%= render "hey/pings", pings: @pings %>
+      <% end %>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= content_for(:title) || "Baseper" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= action_cable_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/trix@2.0.8/dist/trix.css", "data-turbo-track": "reload" %>
+
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="app-body min-h-screen antialiased" data-controller="mobile-nav" data-app-layout="member">
+    <button type="button" class="fixed left-3 top-3 z-50 flex h-10 w-10 items-center justify-center rounded-lg border border-slate-600 bg-slate-900 text-white shadow-md lg:hidden" data-action="click->mobile-nav#toggle" aria-label="Open menu">
+      <span class="text-lg" aria-hidden="true">☰</span>
+    </button>
+    <div
+      class="fixed inset-0 z-30 hidden bg-slate-900/50 lg:hidden"
+      data-mobile-nav-target="backdrop"
+      data-action="click->mobile-nav#close"></div>
+
+    <div class="flex min-h-screen flex-col pt-14 lg:flex-row lg:pt-0">
+      <aside
+        id="app-sidebar"
+        class="fixed inset-y-0 left-0 z-40 flex w-[min(100vw,16rem)] -translate-x-full transform flex-col border-r border-slate-200 bg-slate-900 px-4 py-6 text-slate-100 transition-transform duration-200 ease-out lg:static lg:z-0 lg:w-64 lg:translate-x-0 lg:shrink-0"
+        data-mobile-nav-target="sidebar">
+        <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Workspace</div>
+        <div class="text-lg font-semibold text-white">
+          <%= current_account&.name.presence || "Baseper" %>
+        </div>
+
+        <% if user_signed_in? %>
+          <div class="mt-8 border-t border-slate-700 pt-6">
+            <div class="text-xs font-semibold uppercase tracking-wide text-slate-400">Signed in as</div>
+            <div class="mt-3 flex items-center gap-3">
+              <% if current_user.avatar.attached? %>
+                <%= image_tag current_user.avatar.variant(resize_to_limit: [80, 80]), class: "h-10 w-10 rounded-full object-cover ring-2 ring-slate-600" %>
+              <% else %>
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-600 text-sm font-semibold text-white">
+                  <%= current_user.name.to_s.first(2).upcase %>
+                </div>
+              <% end %>
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-white"><%= current_user.name %></p>
+                <p class="truncate text-xs text-slate-400"><%= current_user.email %></p>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <nav class="mt-auto space-y-2 pt-8 text-sm">
+          <% if user_signed_in? && current_account %>
+            <% dash_path = request.subdomain.present? ? tenant_subdomain_root_path : tenant_path_root_path(account_slug: current_account.slug) %>
+            <%= link_to "Dashboard", dash_path, class: "block rounded-md px-3 py-2 font-medium text-slate-200 hover:bg-slate-800", data: { action: "click->mobile-nav#close" } %>
+            <%= render "layouts/hey_nav" %>
+            <%= render "layouts/pings_nav" %>
+            <%= link_to "Projects", projects_path(account_slug: current_account.slug), class: "block rounded-md px-3 py-2 font-medium text-slate-200 hover:bg-slate-800", data: { action: "click->mobile-nav#close" } %>
+          <% end %>
+          <% if user_signed_in? %>
+            <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "w-full rounded-md bg-slate-800 px-3 py-2 text-left font-medium text-slate-100 hover:bg-slate-700" %>
+          <% else %>
+            <%= link_to "Sign in", new_user_session_path, class: "block rounded-md px-3 py-2 font-medium text-slate-200 hover:bg-slate-800" %>
+            <%= link_to "Create account", new_user_registration_path, class: "block rounded-md px-3 py-2 font-medium text-slate-200 hover:bg-slate-800" %>
+          <% end %>
+        </nav>
+      </aside>
+
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="sticky top-0 z-20 border-b border-[#e8eaed] bg-white/95 px-4 py-3 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/90 lg:pl-6">
+          <div class="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <%= render "layouts/search_bar" %>
+          </div>
+        </header>
+        <%= render "shared/flash" %>
+        <main class="flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

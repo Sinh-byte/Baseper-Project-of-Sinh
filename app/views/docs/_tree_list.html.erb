@@ -1,0 +1,30 @@
+<ul
+  class="space-y-0.5"
+  data-docs-tree-target="list"
+  data-container-id="<%= container_id %>"
+>
+  <% docs_tree_items(project, container_id).each do |kind, record| %>
+    <% case kind %>
+    <% when :folder %>
+      <li data-draggable data-kind="folder" data-id="<%= record.id %>" class="rounded-lg border border-transparent hover:border-slate-200">
+        <div class="flex items-center gap-1 px-2 py-1 text-sm text-slate-800">
+          <span class="text-slate-400">📁</span>
+          <span class="font-medium"><%= record.name %></span>
+        </div>
+        <%= render "docs/tree_list", project: project, container_id: record.id %>
+      </li>
+    <% when :doc %>
+      <li data-draggable data-kind="doc" data-id="<%= record.id %>">
+        <%= link_to record.title,
+              project_docs_workspace_path(account_slug: current_account.slug, project_id: project, doc_id: record.id),
+              class: "block rounded-lg px-2 py-1 text-sm text-indigo-700 hover:bg-indigo-50" %>
+      </li>
+    <% when :file %>
+      <li data-draggable data-kind="file" data-id="<%= record.id %>">
+        <%= link_to record.display_name,
+              project_docs_workspace_path(account_slug: current_account.slug, project_id: project, file_id: record.id),
+              class: "block rounded-lg px-2 py-1 text-sm text-slate-800 hover:bg-slate-50" %>
+      </li>
+    <% end %>
+  <% end %>
+</ul>

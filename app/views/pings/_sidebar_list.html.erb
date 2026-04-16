@@ -1,0 +1,18 @@
+<%# locals: user, account %>
+<div id="ping_sidebar_list" class="space-y-0.5 border-t border-slate-700/60 pt-2">
+  <% convs = recent_ping_sidebar_conversations(user, account, limit: 8) %>
+  <% if convs.any? %>
+    <% convs.each do |conv| %>
+      <%= link_to ping_path(account_slug: account.slug, id: conv),
+            class: "flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-slate-300 hover:bg-slate-800",
+            data: { action: "click->mobile-nav#close" } do %>
+        <span class="min-w-0 flex-1 truncate font-medium"><%= conv.display_label(user) %></span>
+        <% if ping_conversation_unread?(conv, user) %>
+          <span class="h-2 w-2 shrink-0 rounded-full bg-rose-500" title="Unread"></span>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p class="px-2 text-[11px] text-slate-500">No conversations yet.</p>
+  <% end %>
+</div>

@@ -1,0 +1,8 @@
+<p>Hi <%= @recipient.name %>,</p>
+<p><strong><%= @author.name %></strong> commented on <strong><%= @message.title %></strong> in <%= @project.name %>.</p>
+<% if @comment.body.present? %>
+  <blockquote style="border-left:3px solid #ccc;padding-left:12px;margin:12px 0;">
+    <%= @comment.body.to_plain_text.truncate(500) %>
+  </blockquote>
+<% end %>
+<p><%= link_to "View message", project_message_url(account_slug: @message.account.slug, project_id: @project.id, id: @message.id) %></p>

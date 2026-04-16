@@ -1,0 +1,48 @@
+<% content_for :title, "Versions — #{@document.title}" %>
+
+<div class="mx-auto max-w-3xl">
+  <%= render "shared/breadcrumbs", items: [
+        { label: @project.name, path: project_path(account_slug: current_account.slug, id: @project) },
+        { label: "Docs", path: project_docs_workspace_path(account_slug: current_account.slug, project_id: @project, doc_id: @document.id) },
+        { label: truncate(@document.title, 40) },
+        { label: "Versions" }
+      ] %>
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-lg font-semibold text-slate-900">Version history</h1>
+    <%= link_to "Back to doc",
+          project_docs_workspace_path(account_slug: current_account.slug, project_id: @project, doc_id: @document),
+          class: "text-sm font-semibold text-indigo-600 hover:text-indigo-500" %>
+  </div>
+
+  <% if @versions.any? %>
+    <ul class="mt-6 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+      <% @versions.each do |v| %>
+        <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+          <div>
+            <time class="text-slate-600" datetime="<%= v.created_at.iso8601 %>"><%= l(v.created_at, format: :long) %></time>
+            <% if v.edited_by %>
+              <span class="text-slate-400"> · <%= v.edited_by.name %></span>
+            <% end %>
+          </div>
+          <div class="flex gap-3">
+            <%= link_to "Diff",
+                  project_docs_document_doc_version_path(account_slug: current_account.slug, project_id: @project, document_id: @document, id: v.id),
+                  class: "font-semibold text-indigo-600 hover:text-indigo-500" %>
+            <%= button_to "Restore",
+                  restore_project_docs_document_doc_version_path(account_slug: current_account.slug, project_id: @project, document_id: @document, id: v.id),
+                  method: :post,
+                  form: { data: { turbo_confirm: "Replace current content with this version?" } },
+                  class: "font-semibold text-slate-700 hover:text-slate-900" %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="mt-6">
+      <%= render "shared/empty_state",
+            icon: "🕐",
+            title: "No versions yet",
+            description: "Versions are saved when you edit this document." %>
+    </div>
+  <% end %>
+</div>

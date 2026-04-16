@@ -1,0 +1,16 @@
+<% content_for :title, "#{current_account.name} — Dashboard" %>
+
+<div class="mx-auto max-w-3xl">
+  <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
+  <p class="mt-2 text-slate-600">
+    You are viewing <span class="font-medium text-slate-800"><%= current_account.name %></span>
+    (<%= current_account.plan %>).
+  </p>
+  <p class="mt-4 text-sm text-slate-500">
+    Tenant is resolved from the subdomain or the <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/:account_slug</code> path.
+  </p>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <%= link_to "All projects", projects_path(account_slug: current_account.slug), class: "inline-flex rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800" %>
+    <%= link_to "New project", new_project_path(account_slug: current_account.slug), class: "inline-flex rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" %>
+  </div>
+</div>

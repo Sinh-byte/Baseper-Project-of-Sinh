@@ -1,0 +1,6 @@
+<%= turbo_stream.replace dom_id(@reactable, :reactions_bar) do %>
+  <%= render "reactions/bar",
+        reactable: @reactable,
+        project: @project,
+        current_account: current_account %>
+<% end %>

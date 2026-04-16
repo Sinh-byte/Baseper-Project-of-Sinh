@@ -1,0 +1,18 @@
+<% if responses.blank? %>
+  <p class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-sm text-slate-500">No pending check-ins.</p>
+<% else %>
+  <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+    <% responses.each do |r| %>
+      <% round = r.check_in_round %>
+      <% check_in = round.check_in %>
+      <% project = check_in.project %>
+      <li class="px-4 py-3">
+        <p class="font-medium text-slate-900"><%= check_in.question.truncate(80) %></p>
+        <p class="text-xs text-slate-500"><%= project.name %> · due <%= l(round.due_at, format: :short) %></p>
+        <%= link_to "Answer",
+              edit_project_check_in_response_path(account_slug: current_account.slug, project_id: project, id: r),
+              class: "mt-2 inline-flex text-sm font-semibold text-indigo-600 hover:text-indigo-500" %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

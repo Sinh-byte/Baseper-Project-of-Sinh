@@ -1,0 +1,40 @@
+<% content_for :title, "Accept invitation" %>
+
+<div class="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+  <h1 class="text-lg font-semibold text-slate-900">Join <%= @invitation.project.name %></h1>
+  <p class="mt-2 text-sm text-slate-600">Account: <strong><%= @invitation.account.name %></strong></p>
+  <p class="mt-1 text-sm text-slate-500">Email: <%= @invitation.email %></p>
+
+  <%= form_with model: @user, url: client_invitation_path(account_slug: params[:account_slug], token: params[:token]), method: :patch, class: "mt-8 space-y-4" do |f| %>
+    <% if @user.errors.any? %>
+      <ul class="list-inside list-disc text-sm text-red-600">
+        <% @user.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if @existing_user %>
+      <p class="text-sm text-slate-600">This email already has an account. Enter your password to join this project as a client.</p>
+    <% else %>
+      <div>
+        <%= f.label :name, "Your name", class: "block text-sm font-medium text-slate-700" %>
+        <%= f.text_field :name, class: "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm", required: true %>
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :password, @existing_user ? "Password" : "Choose a password", class: "block text-sm font-medium text-slate-700" %>
+      <%= f.password_field :password, class: "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm", required: true, autocomplete: (@existing_user ? "current-password" : "new-password") %>
+    </div>
+
+    <% unless @existing_user %>
+      <div>
+        <%= f.label :password_confirmation, class: "block text-sm font-medium text-slate-700" %>
+        <%= f.password_field :password_confirmation, class: "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm", required: true, autocomplete: "new-password" %>
+      </div>
+    <% end %>
+
+    <%= f.submit "Continue", class: "w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+  <% end %>
+</div>

@@ -1,0 +1,58 @@
+<% content_for :title, "To-dos — #{@project.name}" %>
+
+<div class="mx-auto max-w-6xl">
+  <%= render "layouts/tool_page_header", project: @project %>
+  <%= render "shared/breadcrumbs", items: [
+        { label: @project.name, path: project_path(account_slug: current_account.slug, id: @project) },
+        { label: "To-dos" }
+      ] %>
+  <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-[#333]">To-dos</h1>
+    </div>
+    <%= form_with model: (@todo_list || TodoList.new), url: project_todo_lists_path(account_slug: current_account.slug, project_id: @project), class: "flex flex-wrap items-end gap-2" do |f| %>
+      <% if @todo_list&.errors&.any? %>
+        <span class="w-full text-sm text-red-600"><%= @todo_list.errors.full_messages.to_sentence %></span>
+      <% end %>
+      <%= f.text_field :name, placeholder: "New list name", class: "rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500", required: true %>
+      <% if show_client_share_toggle?(@project) %>
+        <label class="flex items-center gap-2 text-sm text-slate-700">
+          <%= f.check_box :client_visible, class: "rounded border-slate-300 text-indigo-600" %>
+          Share with client
+        </label>
+      <% end %>
+      <%= f.submit "Add list", class: "rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800" %>
+    <% end %>
+  </div>
+
+  <div class="mt-8 flex flex-col gap-6 lg:flex-row lg:items-start">
+    <div class="min-w-0 flex-1 space-y-8">
+      <div
+        id="<%= dom_id(@project, :todo_lists) %>"
+        class="space-y-8"
+        data-controller="sortable"
+        data-sortable-url-value="<%= reorder_project_todo_lists_path(account_slug: current_account.slug, project_id: @project) %>"
+        data-sortable-param-value="todo_list_ids"
+      >
+        <% @todo_lists.each do |list| %>
+          <%= render "todo_lists/todo_list", todo_list: list, project: @project, current_account: current_account %>
+        <% end %>
+      </div>
+
+      <% if @todo_lists.empty? %>
+        <div id="todo_lists_empty">
+          <%= render "shared/empty_state",
+                icon: "✓",
+                title: "No lists yet",
+                description: "Add a list above, then add to-dos inside it." %>
+        </div>
+      <% end %>
+    </div>
+
+    <%= turbo_frame_tag "todo_panel", class: "block w-full shrink-0 lg:sticky lg:top-6 lg:max-w-md" do %>
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
+        Select a to-do to view details and notes.
+      </div>
+    <% end %>
+  </div>
+</div>

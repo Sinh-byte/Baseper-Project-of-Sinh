@@ -1,0 +1,28 @@
+<% content_for :title, "Diff — #{@document.title}" %>
+
+<style>
+  .diff{ overflow-x: auto; font-family: ui-monospace, monospace; font-size: 12px; }
+  .diff ul{ margin: 0; padding: 0; list-style: none; }
+  .diff li{ white-space: pre-wrap; padding: 2px 8px; }
+  .diff .del{ background: #fee2e2; color: #991b1b; }
+  .diff .ins{ background: #dcfce7; color: #166534; }
+  .diff .unchanged{ color: #64748b; }
+</style>
+
+<div class="mx-auto max-w-5xl">
+  <%= render "shared/breadcrumbs", items: [
+        { label: @project.name, path: project_path(account_slug: current_account.slug, id: @project) },
+        { label: "Docs", path: project_docs_workspace_path(account_slug: current_account.slug, project_id: @project, doc_id: @document.id) },
+        { label: truncate(@document.title, 36), path: project_docs_document_doc_versions_path(account_slug: current_account.slug, project_id: @project, document_id: @document) },
+        { label: "Diff" }
+      ] %>
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-lg font-semibold text-slate-900">Compare versions</h1>
+    <%= link_to "Back to versions",
+          project_docs_document_doc_versions_path(account_slug: current_account.slug, project_id: @project, document_id: @document),
+          class: "text-sm font-semibold text-indigo-600 hover:text-indigo-500" %>
+  </div>
+  <div class="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+    <%= @diff_html.html_safe %>
+  </div>
+</div>

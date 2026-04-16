@@ -1,0 +1,22 @@
+<%= form_with model: [project, message, comment],
+      data: { turbo_frame: dom_id(message, :new_comment) },
+      class: "mt-3 space-y-3" do |f| %>
+  <% if comment.errors.any? %>
+    <ul class="list-inside list-disc text-sm text-red-600">
+      <% comment.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div
+    data-controller="mention"
+    data-mention-url-value="<%= mentionable_users_project_path(account_slug: current_account.slug, id: project) %>"
+  >
+    <div class="trix-rails">
+      <%= f.rich_text_area :body, placeholder: "Write a comment…", class: "min-h-[120px]" %>
+    </div>
+  </div>
+
+  <%= f.submit "Post comment", class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+<% end %>

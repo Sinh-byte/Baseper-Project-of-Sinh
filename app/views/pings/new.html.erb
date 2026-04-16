@@ -1,0 +1,39 @@
+<% content_for :title, "New ping — #{current_account.name}" %>
+
+<div class="mx-auto max-w-lg">
+  <h1 class="text-2xl font-bold text-slate-900">New ping</h1>
+  <p class="mt-1 text-sm text-slate-600">Pick one person for a direct message, or several for a small group.</p>
+
+  <%= form_with url: pings_path(account_slug: current_account.slug), method: :post, class: "mt-8 space-y-6", data: { controller: "ping-new-form" } do %>
+    <div>
+      <p class="text-sm font-medium text-slate-700">Teammates</p>
+      <div class="mt-2 max-h-64 space-y-2 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3">
+        <% @teammates.each do |u| %>
+          <label class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-slate-50">
+            <%= check_box_tag "user_ids[]", u.id, false, class: "rounded border-slate-300 text-indigo-600" %>
+            <span class="text-sm font-medium text-slate-900"><%= u.name %></span>
+            <span class="text-xs text-slate-500"><%= u.email %></span>
+          </label>
+        <% end %>
+      </div>
+      <% if @teammates.empty? %>
+        <p class="mt-2 text-sm text-amber-700">No other teammates in this workspace.</p>
+      <% end %>
+    </div>
+
+    <div class="opacity-50" data-ping-new-form-target="titleWrap">
+      <p class="text-sm font-medium text-slate-700">Group name</p>
+      <p class="text-xs text-slate-500">Shown when you select more than one person.</p>
+      <%= text_field_tag :title, "",
+            placeholder: "e.g. Design sync",
+            class: "mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500",
+            data: { "ping-new-form-target": "title" },
+            disabled: true %>
+    </div>
+
+    <div class="flex gap-3">
+      <%= submit_tag "Start", class: "rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800" %>
+      <%= link_to "Cancel", pings_path(account_slug: current_account.slug), class: "rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" %>
+    </div>
+  <% end %>
+</div>
