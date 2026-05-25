@@ -22,7 +22,7 @@ gem "jbuilder"
 gem "devise"
 gem "pundit"
 gem "acts_as_tenant"
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 gem "diffy"
 gem "aws-sdk-s3", require: false
 gem "redis", ">= 4.0.1"
